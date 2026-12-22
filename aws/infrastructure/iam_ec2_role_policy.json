@@ -1,0 +1,55 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DynamoDBResilienceAndGSIAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:DescribeTable"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_*/index/*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/customers",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/orders",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/transactions"
+      ]
+    },
+    {
+      "Sid": "S3BackupBucketListAndReadWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:ListBucketVersions"
+      ],
+      "Resource": "arn:aws:s3:::YOUR_BACKUP_BUCKET_NAME"
+    },
+    {
+      "Sid": "S3BackupObjectsScopedAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::YOUR_BACKUP_BUCKET_NAME/backups/*"
+    },
+    {
+      "Sid": "CloudWatchLogsWrite",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:YOUR_REGION:YOUR_ACCOUNT_ID:log-group:/aws/data-resilience/*:*"
+    }
+  ]
+}

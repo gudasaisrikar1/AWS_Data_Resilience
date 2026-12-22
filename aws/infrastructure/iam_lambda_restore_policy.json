@@ -1,0 +1,55 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlySnapshotRetrieval",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::YOUR_BACKUP_BUCKET_NAME/backups/*"
+    },
+    {
+      "Sid": "ReadBackupMetadataAndUpdateChecksumStatus",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:Query",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_backups",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_backups/index/*"
+      ]
+    },
+    {
+      "Sid": "WriteOnlyIsolatedRestoreTestTablesAndSessionState",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Scan",
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:BatchWriteItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_restore_test_*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_state",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_audit_logs",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/resilience_audit_logs/index/*"
+      ]
+    },
+    {
+      "Sid": "CloudWatchLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:YOUR_REGION:YOUR_ACCOUNT_ID:log-group:/aws/lambda/resilience-restore:*"
+    }
+  ]
+}
