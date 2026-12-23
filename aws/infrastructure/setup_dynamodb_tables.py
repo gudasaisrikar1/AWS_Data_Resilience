@@ -143,6 +143,26 @@ def build_table_definitions(
             [{"AttributeName": "_id", "AttributeType": "S"}],
             [{"AttributeName": "_id", "KeyType": "HASH"}],
         ),
+        _base(
+            "orders",
+            [{"AttributeName": "_id", "AttributeType": "S"}],
+            [{"AttributeName": "_id", "KeyType": "HASH"}],
+        ),
+        _base(
+            f"{table_prefix}restore_test_orders",
+            [{"AttributeName": "_id", "AttributeType": "S"}],
+            [{"AttributeName": "_id", "KeyType": "HASH"}],
+        ),
+        _base(
+            "transactions",
+            [{"AttributeName": "_id", "AttributeType": "S"}],
+            [{"AttributeName": "_id", "KeyType": "HASH"}],
+        ),
+        _base(
+            f"{table_prefix}restore_test_transactions",
+            [{"AttributeName": "_id", "AttributeType": "S"}],
+            [{"AttributeName": "_id", "KeyType": "HASH"}],
+        ),
     ]
 
 

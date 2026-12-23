@@ -48,6 +48,16 @@ class SandboxDriftRequest(BaseModel):
     mode: Literal["delete_one", "modify_one"] = "modify_one"
 
 
+class DemoLoadRequest(BaseModel):
+    dataset_name: str = "customers"
+
+
+class DemoDisasterRequest(BaseModel):
+    dataset_name: str = "customers"
+    mode: Literal["delete_rows", "corrupt_rows"] = "delete_rows"
+    count: int = Field(default=5, ge=1, le=25)
+
+
 def _handle_domain_error(exc: Exception) -> HTTPException:
     if isinstance(exc, (DatasetNotFoundError, BackupNotFoundError)):
         return HTTPException(status_code=404, detail=str(exc))
@@ -590,5 +600,57 @@ def sandbox_drift_test_table(
         return {"dataset": payload.dataset_name, "target_collection": target, "message": detail}
     except HTTPException:
         raise
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/demo/load-hardcoded")
+def demo_load_hardcoded(
+    payload: DemoLoadRequest,
+    container: AppContainer = Depends(get_container),
+) -> dict[str, Any]:
+    """Load the deterministic 25-row customers (or 15-row orders) demo dataset."""
+    try:
+        return container.demo.load_hardcoded_dataset(payload.dataset_name)
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/demo/disaster")
+def demo_simulate_disaster(
+    payload: DemoDisasterRequest,
+    container: AppContainer = Depends(get_container),
+) -> dict[str, Any]:
+    """Simulate accidental row deletion or data corruption on a synthetic demo dataset."""
+    try:
+        return container.demo.simulate_live_disaster(
+            dataset_name=payload.dataset_name,
+            mode=payload.mode,
+            count=payload.count,
+        )
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/demo/compare-live")
+def demo_compare_live(
+    payload: BackupSelectRequest,
+    container: AppContainer = Depends(get_container),
+) -> dict[str, Any]:
+    """Compare live synthetic dataset records against a saved clean backup snapshot."""
+    try:
+        return container.demo.compare_live_against_backup(payload.backup_id)
+    except Exception as exc:
+        raise _handle_domain_error(exc) from exc
+
+
+@router.post("/demo/corrupt-backup")
+def demo_corrupt_backup(
+    payload: BackupSelectRequest,
+    container: AppContainer = Depends(get_container),
+) -> dict[str, Any]:
+    """Simulate 1-byte corruption on a stored snapshot (Local or S3) for SHA-256 demo."""
+    try:
+        return container.demo.corrupt_backup_file_for_demo(payload.backup_id)
     except Exception as exc:
         raise _handle_domain_error(exc) from exc

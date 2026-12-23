@@ -46,9 +46,10 @@ def test_stage13_ec2_deployment_artifacts_and_api_auth_middleware(tmp_path: Path
     nginx_txt = (DEPLOY_DIR / "nginx-resilience.conf").read_text(encoding="utf-8")
     deploy_txt = (DEPLOY_DIR / "deploy_ec2.sh").read_text(encoding="utf-8")
 
-    assert "--host 127.0.0.1 --port 8000" in service_txt
+    assert "--host 127.0.0.1 --port 8000 --workers 1" in service_txt
     assert "proxy_pass http://127.0.0.1:8000/api/" in nginx_txt
     assert "npm run build" in deploy_txt
+    assert "nodejs" in deploy_txt
 
     # Verify optional API_AUTH_TOKEN protects /api/* while keeping /api/health accessible
     ddb = _FakeDynamoResourceAndClient()
@@ -212,3 +213,66 @@ def test_stage15_controlled_local_to_aws_migration(tmp_path: Path):
         cleanup_client: MongoClient[dict[str, Any]] = MongoClient(local_cfg.mongo_uri)
         cleanup_client.drop_database(test_db_name)
         cleanup_client.close()
+
+
+def test_stage16_hardcoded_25_row_demo_and_disaster_simulation_in_aws_mode(tmp_path: Path):
+    ddb = _FakeDynamoResourceAndClient()
+    s3 = _FakeS3Client()
+    cfg = Settings(
+        app_mode="AWS",
+        aws_region="us-east-1",
+        s3_backup_bucket="resilience-aws-test-bucket",
+        backup_dir=tmp_path / "unused_bkp",
+        reports_dir=tmp_path / "unused_rep",
+        log_dir=tmp_path / "unused_log",
+    )
+    container = AppContainer(
+        settings=cfg,
+        db=DynamoDBAdapter(ddb_resource=ddb, ddb_client=ddb, table_prefix="resilience_"),
+        storage=S3StorageAdapter(s3_client=s3, bucket_name="resilience-aws-test-bucket"),
+        enable_cloudwatch=False,
+    )
+    test_app = create_app()
+    import app.main as main_mod
+
+    orig_get_container = main_mod.get_container
+    main_mod.get_container = lambda: container
+    test_app.dependency_overrides[get_container] = lambda: container
+    try:
+        client = TestClient(test_app)
+
+        # 1. Load 25 hardcoded customer records
+        load_res = client.post("/api/demo/load-hardcoded", json={"dataset_name": "customers"})
+        assert load_res.status_code == 200
+        assert load_res.json()["record_count"] == 25
+
+        # 2. Create verified snapshot backup in S3 + DynamoDB
+        bkp = client.post("/api/backups", json={"dataset_name": "customers"}).json()
+        assert bkp["record_count"] == 25
+        backup_id = bkp["backup_id"]
+
+        # 3. Simulate accidental deletion of 5 live rows (25 -> 20)
+        dis_res = client.post(
+            "/api/demo/disaster",
+            json={"dataset_name": "customers", "mode": "delete_rows", "count": 5},
+        )
+        assert dis_res.status_code == 200
+        assert dis_res.json()["remaining_count"] == 20
+
+        # 4. Compare live (20) vs clean backup (25) -> detects exact 5 missing rows
+        cmp_res = client.post("/api/demo/compare-live", json={"backup_id": backup_id}).json()
+        assert cmp_res["in_sync"] is False
+        assert cmp_res["backup_count"] == 25
+        assert cmp_res["live_count"] == 20
+        assert len(cmp_res["missing_in_live"]) == 5
+
+        # 5. Run isolated recovery drill -> restores all 25 rows safely into restore_test_customers
+        rep = client.post("/api/recovery/run", json={"backup_id": backup_id}).json()
+        assert rep["overall_recovery_status"] == "PASS"
+        assert rep["records_recovered"] == 25
+
+        # 6. Corrupt backup artifact in S3 -> SHA-256 verification fails safely
+        assert client.post("/api/demo/corrupt-backup", json={"backup_id": backup_id}).status_code == 200
+        assert client.post(f"/api/backups/{backup_id}/verify").json()["status"] == "FAIL"
+    finally:
+        main_mod.get_container = orig_get_container

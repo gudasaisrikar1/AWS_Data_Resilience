@@ -97,6 +97,13 @@ class S3StorageAdapter(StorageAdapter):
         except (ClientError, BotoCoreError) as exc:
             raise self._translate_error("save_bytes", s3_key, exc) from exc
 
+    def overwrite_bytes_for_demo(self, relative_key: str, data: bytes) -> str:
+        """Explicitly overwrite an S3 key for controlled corruption-detection drills.
+
+        Bucket versioning preserves the original clean version as a noncurrent version.
+        """
+        return self.save_bytes(relative_key, data, allow_overwrite=True)
+
     def save_bytes_with_metadata(
         self,
         relative_key: str,

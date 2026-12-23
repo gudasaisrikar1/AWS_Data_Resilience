@@ -9,7 +9,7 @@ Group=www-data
 WorkingDirectory=/opt/data-resilience/backend
 EnvironmentFile=/opt/data-resilience/.env
 # Bind exclusively to 127.0.0.1 so Nginx handles public TLS/reverse-proxy traffic
-ExecStart=/opt/data-resilience/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+ExecStart=/opt/data-resilience/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
 Restart=always
 RestartSec=5
 StandardOutput=journal

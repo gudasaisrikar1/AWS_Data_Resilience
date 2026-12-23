@@ -13,6 +13,7 @@ from app.services.audit_service import AuditService, CloudWatchLogShipper
 from app.services.backup_service import BackupService
 from app.services.checksum_service import ChecksumService
 from app.services.dataset_service import DatasetService
+from app.services.demo_service import DemoService
 from app.services.reporting_service import ReportingService
 from app.services.restore_service import RestoreAttemptResult, RestoreService
 from app.services.retention_service import RetentionService
@@ -97,6 +98,13 @@ class AppContainer:
         self.retention = RetentionService(
             db=self.db,
             storage=self.storage,
+            backup_service=self.backups,
+            audit=self.audit,
+        )
+        self.demo = DemoService(
+            db=self.db,
+            storage=self.storage,
+            dataset_service=self.datasets,
             backup_service=self.backups,
             audit=self.audit,
         )

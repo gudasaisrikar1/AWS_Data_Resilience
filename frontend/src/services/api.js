@@ -1,13 +1,47 @@
 const API_BASE = "/api";
+const TOKEN_STORAGE_KEY = "resilience_api_token";
+
+export function getStoredApiToken() {
+  try {
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setStoredApiToken(token) {
+  try {
+    if (token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
+    } else {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function buildAuthHeaders(extra = {}) {
+  const token = getStoredApiToken();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  };
+}
 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
-    headers: {
+    ...options,
+    headers: buildAuthHeaders({
       "Content-Type": "application/json",
       ...(options.headers || {}),
-    },
-    ...options,
+    }),
   });
+
+  if (response.status === 401) {
+    window.dispatchEvent(new CustomEvent("resilience-auth-required"));
+    throw new Error("API authentication required. Enter your API_AUTH_TOKEN.");
+  }
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -23,6 +57,28 @@ async function request(path, options = {}) {
   }
 
   return response.json();
+}
+
+export async function downloadWithAuth(path, fallbackFilename) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: buildAuthHeaders(),
+  });
+  if (response.status === 401) {
+    window.dispatchEvent(new CustomEvent("resilience-auth-required"));
+    throw new Error("API authentication required.");
+  }
+  if (!response.ok) {
+    throw new Error(`Download failed (${response.status})`);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fallbackFilename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
 }
 
 export const api = {
@@ -81,6 +137,27 @@ export const api = {
   inspectTestTable: (datasetName, limit = 30) =>
     request(`/recovery/test-table/${encodeURIComponent(datasetName)}?limit=${limit}`),
 
+  demoLoadHardcoded: (datasetName = "customers") =>
+    request("/demo/load-hardcoded", {
+      method: "POST",
+      body: JSON.stringify({ dataset_name: datasetName }),
+    }),
+  demoSimulateDisaster: (datasetName = "customers", mode = "delete_rows", count = 5) =>
+    request("/demo/disaster", {
+      method: "POST",
+      body: JSON.stringify({ dataset_name: datasetName, mode, count }),
+    }),
+  demoCompareLive: (backupId) =>
+    request("/demo/compare-live", {
+      method: "POST",
+      body: JSON.stringify({ backup_id: backupId }),
+    }),
+  demoCorruptBackup: (backupId) =>
+    request("/demo/corrupt-backup", {
+      method: "POST",
+      body: JSON.stringify({ backup_id: backupId }),
+    }),
+
   sandboxCorruptBackup: (backupId) =>
     request("/sandbox/corrupt-backup", {
       method: "POST",
@@ -95,9 +172,13 @@ export const api = {
   listReports: (dataset = "") =>
     request(dataset ? `/reports?dataset=${encodeURIComponent(dataset)}` : "/reports"),
   getReport: (reportId) => request(`/reports/${encodeURIComponent(reportId)}`),
-  getExportAllUrl: (format) => `${API_BASE}/reports/export?format=${format}`,
-  getExportSingleUrl: (reportId, format) =>
-    `${API_BASE}/reports/${encodeURIComponent(reportId)}/export?format=${format}`,
+  downloadAllReports: (format) =>
+    downloadWithAuth(`/reports/export?format=${format}`, `recovery_reports.${format}`),
+  downloadSingleReport: (reportId, format) =>
+    downloadWithAuth(
+      `/reports/${encodeURIComponent(reportId)}/export?format=${format}`,
+      `${reportId}.${format}`
+    ),
 
   getScheduler: () => request("/scheduler"),
   configureScheduler: (payload) =>

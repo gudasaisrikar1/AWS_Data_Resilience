@@ -57,13 +57,16 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             message=f"Startup initialization warning: {exc}",
         )
 
-    scheduler_task = asyncio.create_task(_local_scheduler_loop())
+    scheduler_task = None
+    if container.settings.app_mode == "LOCAL":
+        scheduler_task = asyncio.create_task(_local_scheduler_loop())
     try:
         yield
     finally:
-        scheduler_task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await scheduler_task
+        if scheduler_task is not None:
+            scheduler_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await scheduler_task
         container.db.close()
 
 

@@ -58,6 +58,10 @@ class StorageAdapter(ABC):
         meta["location"] = location
         return meta
 
+    def overwrite_bytes_for_demo(self, relative_key: str, data: bytes) -> str:
+        """Explicitly overwrite an existing artifact for controlled corruption demos."""
+        return self.save_bytes(relative_key, data)
+
     def upload_file_from_path(self, local_path: Path, relative_key: str) -> dict[str, Any]:
         """Upload a local file to storage and return location + metadata."""
         return self.save_bytes_with_metadata(relative_key, local_path.read_bytes())

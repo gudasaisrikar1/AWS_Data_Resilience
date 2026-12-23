@@ -7,6 +7,7 @@ import {
   FileBarChart2,
   Settings,
   Shield,
+  FlaskConical,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -15,6 +16,12 @@ const NAV_ITEMS = [
     label: "Overview",
     hint: "Health & status at a glance",
     icon: LayoutDashboard,
+  },
+  {
+    id: "demo",
+    label: "Live Demo Lab",
+    hint: "25-row data & disaster drill",
+    icon: FlaskConical,
   },
   {
     id: "datasets",

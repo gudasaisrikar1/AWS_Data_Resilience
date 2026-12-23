@@ -8,7 +8,11 @@ APP_DIR="/opt/data-resilience"
 
 echo "[1/6] Installing OS packages (Python, Node.js, Nginx)..."
 sudo apt-get update -y
-sudo apt-get install -y python3-venv python3-pip nginx
+sudo apt-get install -y python3-venv python3-pip nginx curl
+if ! command -v npm >/dev/null 2>&1; then
+  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+  sudo apt-get install -y nodejs
+fi
 
 echo "[2/6] Setting up Python virtual environment..."
 cd "${APP_DIR}"

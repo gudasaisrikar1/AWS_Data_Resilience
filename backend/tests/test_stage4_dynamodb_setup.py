@@ -43,6 +43,10 @@ def test_stage4_table_definitions_and_gsis():
         "resilience_state",
         "customers",
         "resilience_restore_test_customers",
+        "orders",
+        "resilience_restore_test_orders",
+        "transactions",
+        "resilience_restore_test_transactions",
     }
     assert set(specs.keys()) == expected_tables
 
@@ -60,7 +64,7 @@ def test_stage4_ensure_tables_idempotent_and_creates_missing(monkeypatch):
     stub = Stubber(ddb)
     specs = build_table_definitions("resilience_")
 
-    # First table already exists; remaining 6 get created
+    # First table already exists; remaining 10 get created
     stub.add_response(
         "describe_table",
         {"Table": {"TableName": specs[0]["TableName"], "TableStatus": "ACTIVE"}},
@@ -78,7 +82,7 @@ def test_stage4_ensure_tables_idempotent_and_creates_missing(monkeypatch):
         res = ensure_dynamodb_tables(ddb, table_prefix="resilience_", wait_active=False)
 
     assert res[0] == {"table": "resilience_datasets", "action": "exists", "status": "ACTIVE"}
-    assert len([r for r in res if r["action"] == "created"]) == 6
+    assert len([r for r in res if r["action"] == "created"]) == 10
 
 
 def test_stage4_roundtrip_and_conditional_write(monkeypatch):
@@ -135,5 +139,5 @@ def test_stage4_cleanup_deletes_all_tables(monkeypatch):
     with stub:
         res = delete_all_project_tables(ddb, "resilience_")
 
-    assert len(res) == 7
+    assert len(res) == 11
     assert all(item["status"] == "deleting" for item in res)
