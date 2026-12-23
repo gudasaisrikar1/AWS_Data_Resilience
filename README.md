@@ -2,7 +2,7 @@
 
 A **Local-First, AWS-Ready** cloud resilience platform that automates versioned backups, verifies SHA-256 snapshot integrity, restores snapshots into isolated recovery tables, validates restored records via canonical JSON comparison, and measures real Recovery Time Objective (RTO).
 
-## Implemented Modules
+## Implemented Modules : 
 
 1. **Dataset Management** (`backend/app/services/dataset_service.py`) — Multi-dataset registry, classifications (`Critical`/`High`/`Medium`/`Low`), backup frequencies, retention days, and synthetic record seeding.
 2. **Backup Engine** (`backend/app/services/backup_service.py`) — Non-overwriting JSON exports, empty-dataset handling, and failure tracking.
