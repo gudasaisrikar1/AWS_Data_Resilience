@@ -15,6 +15,6 @@ A **Local-First, AWS-Ready** cloud resilience platform that automates versioned 
 9. **Retention Management** (`backend/app/services/retention_service.py`) — Expiry evaluation and controlled purge protecting each dataset's latest valid backup.
 10. **Monitoring & Audit History** (`backend/app/services/audit_service.py`) — Structured rotating file logs (`logs/resilience.log`) and database audit trail.
 
-## Quick Start (Local Mode)
+## Quick Start (Local Mode) :
 
 See [docs/local_setup.md](docs/local_setup.md) for detailed instructions, [docs/architecture.md](docs/architecture.md) for design details, and [docs/aws_deployment.md](docs/aws_deployment.md) for the staged AWS deployment guide.
