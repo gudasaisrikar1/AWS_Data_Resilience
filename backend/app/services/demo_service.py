@@ -194,6 +194,12 @@ class DemoService:
         expected_records = list(payload.get("records", []))
         live_records = self._db.get_all_records(meta.dataset)
         diff: ValidationDiff = ValidationService.compare_records(expected_records, live_records)
+        missing_set = set(diff.missing_record_ids)
+        missing_records = [
+            rec
+            for idx, rec in enumerate(expected_records)
+            if extract_record_id(rec, fallback_index=idx) in missing_set
+        ][:100]
         return {
             "backup_id": meta.backup_id,
             "backup_version": meta.version,
@@ -201,6 +207,7 @@ class DemoService:
             "backup_count": diff.expected_count,
             "live_count": diff.restored_count,
             "missing_in_live": diff.missing_record_ids,
+            "missing_records": missing_records,
             "extra_in_live": diff.additional_record_ids,
             "corrupted_in_live": diff.modified_record_ids,
             "corrupted_details": diff.modified_details,

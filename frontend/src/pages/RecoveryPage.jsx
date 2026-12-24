@@ -13,6 +13,7 @@ import { api, formatBytes, formatTimestamp } from "../services/api";
 import StatusBadge from "../components/StatusBadge";
 import InfoTooltip from "../components/InfoTooltip";
 import RecordTable from "../components/RecordTable";
+import FieldDiffTable from "../components/FieldDiffTable";
 
 function StepPill({ num, label, state }) {
   const styles = {
@@ -233,10 +234,10 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <StepPill num={1} label="Select Dataset" state={stepStates.s1} />
         <StepPill num={2} label="Pick Backup" state={stepStates.s2} />
-        <StepPill num={3} label="Verify Checksum" state={stepStates.s3} />
+        <StepPill num={3} label="Check Tamper Seal" state={stepStates.s3} />
         <StepPill num={4} label="Isolated Restore" state={stepStates.s4} />
         <StepPill num={5} label="Validate Records" state={stepStates.s5} />
-        <StepPill num={6} label="RTO Report" state={stepStates.s6} />
+        <StepPill num={6} label="Recovery Speed" state={stepStates.s6} />
       </div>
 
       {/* Production Safety Guarantee */}
@@ -317,7 +318,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
               Step 3 of 6
             </div>
             <h3 className="text-sm font-semibold text-slate-900 flex items-center">
-              Verify Checksum
+              Check Tamper Seal (SHA-256)
               <InfoTooltip text="Recalculates SHA-256 on the saved JSON file to prove it has not been corrupted or altered." />
             </h3>
             <p className="text-xs text-slate-500">
@@ -326,7 +327,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
             {checksumResult && (
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium">Checksum Result:</span>
+                  <span className="font-medium">Tamper seal (SHA-256):</span>
                   <StatusBadge value={checksumResult.status} />
                 </div>
                 <p className="text-slate-600">{checksumResult.details}</p>
@@ -430,7 +431,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
             onClick={handleStep5Validate}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
           >
-            {busyStep === "validate" ? "Validating..." : "Validate & Measure RTO"}
+            {busyStep === "validate" ? "Validating..." : "Check every row & time it"}
             <ShieldCheck className="w-4 h-4" />
           </button>
         </div>
@@ -487,7 +488,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
               </div>
             </div>
             <div className="text-right">
-              <div className="text-xs text-slate-500">Total Measured RTO</div>
+              <div className="text-xs text-slate-500">Recovery Speed (RTO)</div>
               <div className="text-2xl font-bold font-mono text-slate-900">
                 {report.total_rto_seconds.toFixed(4)}s
               </div>
@@ -496,7 +497,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-              <div className="text-xs font-semibold text-slate-500 uppercase">Timing & RTO</div>
+              <div className="text-xs font-semibold text-slate-500 uppercase">Timing: Recovery Speed (RTO)</div>
               <div>Start: {formatTimestamp(report.restore_started_at)}</div>
               <div>Restored: {formatTimestamp(report.restore_completed_at)}</div>
               <div>Validated: {formatTimestamp(report.validation_completed_at)}</div>
@@ -511,7 +512,7 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
                 Stage Separation
               </div>
               <div className="flex justify-between">
-                <span>1. Checksum Seal:</span>
+                <span>1. Tamper seal (SHA-256):</span>
                 <StatusBadge value={report.checksum_status} />
               </div>
               <div className="flex justify-between">
@@ -519,14 +520,14 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
                 <StatusBadge value={report.restore_status} />
               </div>
               <div className="flex justify-between">
-                <span>3. Record Integrity Check:</span>
+                <span>3. Row-by-row check:</span>
                 <StatusBadge value={report.validation_status} />
               </div>
             </div>
 
             <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
               <div className="text-xs font-semibold text-slate-500 uppercase">
-                RPO Context & Counts
+                Data Freshness (RPO) & Row Counts
               </div>
               <div className="text-xs text-slate-700">{report.estimated_rpo_window}</div>
               <div className="pt-1">
@@ -540,6 +541,13 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
             </div>
           </div>
 
+          {report.validation_diff?.missing_record_ids?.length > 0 && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              <span className="font-semibold">Missing rows ({report.validation_diff.missing_record_ids.length}):</span>{" "}
+              <span className="font-mono">{report.validation_diff.missing_record_ids.join(", ")}</span>
+            </div>
+          )}
+
           {report.validation_diff?.summary && (
             <div className="p-3.5 rounded-lg bg-slate-900 text-slate-100 text-xs font-mono">
               {report.validation_diff.summary}
@@ -548,12 +556,14 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
 
           {report.validation_diff?.modified_details?.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-xs font-semibold uppercase text-rose-700">
-                Detected Field-Level Differences
+              <h4 className="text-xs font-semibold uppercase text-amber-800">
+                What changed, field by field
               </h4>
-              <pre className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs font-mono text-rose-900 overflow-auto max-h-48">
-                {JSON.stringify(report.validation_diff.modified_details, null, 2)}
-              </pre>
+              <FieldDiffTable
+                details={report.validation_diff.modified_details}
+                expectedLabel="Correct value (backup)"
+                actualLabel="Found in restored copy"
+              />
             </div>
           )}
         </div>
@@ -583,6 +593,11 @@ export default function RecoveryPage({ preselectedBackup, appMode = "LOCAL" }) {
             </div>
             <RecordTable
               records={testTableView.records}
+              diffDetails={
+                report?.dataset === selectedDataset
+                  ? report?.validation_diff?.modified_details || []
+                  : []
+              }
               emptyText="No records in isolated test collection."
             />
           </div>

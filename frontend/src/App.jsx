@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { KeyRound, Menu, Shield } from "lucide-react";
+import { ToastProvider } from "./components/Toast";
+import ErrorBoundary from "./components/ErrorBoundary";
 import Sidebar from "./components/Sidebar";
 import OverviewPage from "./pages/OverviewPage";
 import DemoLabPage from "./pages/DemoLabPage";
@@ -16,6 +18,7 @@ export default function App() {
   const [restoreTarget, setRestoreTarget] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [tokenInput, setTokenInput] = useState(() => getStoredApiToken());
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const refreshHealth = async () => {
     try {
@@ -50,9 +53,33 @@ export default function App() {
   const appMode = health?.app_mode || "LOCAL";
 
   return (
+    <ToastProvider>
     <div className="min-h-screen flex bg-slate-50 text-slate-900">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} health={health} />
-      <main className="flex-1 min-w-0 p-6 lg:p-8 max-w-7xl mx-auto">
+      <Sidebar
+        activePage={activePage}
+        onNavigate={setActivePage}
+        health={health}
+        mobileOpen={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+      />
+      <div className="flex-1 min-w-0 flex flex-col">
+      <header className="md:hidden sticky top-0 z-30 flex items-center gap-3 px-4 py-3 bg-slate-950 text-white">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(true)}
+          className="p-1.5 -ml-1 rounded-lg hover:bg-slate-800"
+          aria-label="Open menu"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        <Shield className="w-4 h-4 text-indigo-400" />
+        <span className="text-sm font-semibold">Cloud Resilience Plane</span>
+        <span className="ml-auto px-2 py-0.5 rounded bg-slate-800 text-indigo-300 text-[11px] font-mono">
+          {appMode}
+        </span>
+      </header>
+      <main className="flex-1 w-full min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <ErrorBoundary key={activePage}>
         {activePage === "overview" && (
           <OverviewPage onNavigate={setActivePage} onStartRestore={handleStartRestore} />
         )}
@@ -64,9 +91,11 @@ export default function App() {
         {activePage === "recovery" && (
           <RecoveryPage preselectedBackup={restoreTarget} appMode={appMode} />
         )}
-        {activePage === "reports" && <ReportsPage />}
+        {activePage === "reports" && <ReportsPage onNavigate={setActivePage} />}
         {activePage === "config" && <ConfigPage />}
+        </ErrorBoundary>
       </main>
+      </div>
 
       {authModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
@@ -115,5 +144,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </ToastProvider>
   );
 }

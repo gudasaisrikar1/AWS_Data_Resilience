@@ -15,8 +15,10 @@ import {
 import { api, formatBytes, formatTimestamp } from "../services/api";
 import StatusBadge from "../components/StatusBadge";
 import InfoTooltip from "../components/InfoTooltip";
+import NextActionChecklist from "../components/NextActionChecklist";
+import { useToast } from "../components/Toast";
 
-function MetricCard({ title, value, subtitle, tooltip, icon: Icon, badge, accent = "slate" }) {
+function MetricCard({ title, term, value, subtitle, tooltip, icon: Icon, badge, accent = "slate" }) {
   const iconColors = {
     indigo: "bg-indigo-50 text-indigo-600",
     emerald: "bg-emerald-50 text-emerald-600",
@@ -32,6 +34,7 @@ function MetricCard({ title, value, subtitle, tooltip, icon: Icon, badge, accent
             <span>{title}</span>
             {tooltip && <InfoTooltip text={tooltip} />}
           </div>
+          {term && <div className="text-[11px] text-slate-400 font-mono mt-0.5">{term}</div>}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="text-2xl font-bold text-slate-900 truncate">{value}</span>
             {badge}
@@ -49,15 +52,17 @@ function MetricCard({ title, value, subtitle, tooltip, icon: Icon, badge, accent
 }
 
 const PIPELINE_STEPS = [
-  { num: 1, title: "Classify Datasets", desc: "Assign risk tier & schedule", page: "datasets" },
-  { num: 2, title: "Versioned Backup", desc: "Save immutable JSON copy", page: "backups" },
-  { num: 3, title: "SHA-256 Seal", desc: "Fingerprint detects tampering", page: "backups" },
-  { num: 4, title: "Isolated Restore", desc: "Test table, zero prod risk", page: "recovery" },
-  { num: 5, title: "Verify Every Row", desc: "Detect missing or altered data", page: "recovery" },
-  { num: 6, title: "Measure RTO", desc: "Prove actual recovery speed", page: "reports" },
+  { num: 1, title: "Rank Your Data", desc: "How important & how often to save", page: "datasets" },
+  { num: 2, title: "Numbered Backups", desc: "A new copy each time, never overwritten", page: "backups" },
+  { num: 3, title: "Tamper Seal", desc: "SHA-256 fingerprint catches any change", page: "backups" },
+  { num: 4, title: "Safe Test Restore", desc: "Restores to a copy, never to live data", page: "recovery" },
+  { num: 5, title: "Check Every Row", desc: "Finds missing or altered records", page: "recovery" },
+  { num: 6, title: "Time the Recovery", desc: "Real measured Recovery Speed (RTO)", page: "reports" },
 ];
 
 export default function OverviewPage({ onNavigate }) {
+  const toast = useToast();
+  const [refreshKey, setRefreshKey] = useState(0);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busyDataset, setBusyDataset] = useState("");
@@ -67,6 +72,7 @@ export default function OverviewPage({ onNavigate }) {
     setLoading(true);
     try {
       setData(await api.getOverview());
+      setRefreshKey((k) => k + 1);
     } catch (err) {
       setBanner({ type: "error", text: err.message });
     } finally {
@@ -82,7 +88,11 @@ export default function OverviewPage({ onNavigate }) {
     setBusyDataset(datasetName);
     setBanner(null);
     try {
-      const bkp = await api.createBackup(datasetName);
+      const bkp = await toast.track(
+        `Backing up ${datasetName}...`,
+        () => api.createBackup(datasetName),
+        { success: (b) => `Saved backup ${b.backup_id} (${b.record_count} rows)` }
+      );
       setBanner({
         type: "success",
         text: `Saved snapshot ${bkp.backup_id} (v${bkp.version}, ${bkp.record_count} records) for '${datasetName}'.`,
@@ -102,7 +112,16 @@ export default function OverviewPage({ onNavigate }) {
       const backups = await api.listBackups(datasetName);
       const validBackup = backups.find((b) => b.status !== "FAILED");
       const target = validBackup || (await api.createBackup(datasetName));
-      const rep = await api.runFullRecovery(target.backup_id);
+      const rep = await toast.track(
+        `Test-restoring ${target.backup_id} and checking every row...`,
+        () => api.runFullRecovery(target.backup_id),
+        {
+          success: (r) =>
+            r.overall_recovery_status === "PASS"
+              ? `Verified: ${r.records_recovered}/${r.records_expected} rows recovered intact`
+              : "Verification failed, see details on the page",
+        }
+      );
       setBanner({
         type: rep.overall_recovery_status === "PASS" ? "success" : "error",
         text: `Recovery verification [${rep.overall_recovery_status}] for ${target.backup_id}: ${rep.records_recovered}/${rep.records_expected} records matched in ${rep.total_rto_seconds.toFixed(
@@ -118,7 +137,17 @@ export default function OverviewPage({ onNavigate }) {
   };
 
   if (loading && !data) {
-    return <div className="p-8 text-sm text-slate-500">Loading resilience overview...</div>;
+    return (
+      <div className="space-y-4 animate-pulse" aria-busy="true">
+        <div className="h-8 w-72 bg-slate-200 rounded" />
+        <div className="h-28 bg-slate-200 rounded-2xl" />
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-28 bg-slate-200 rounded-xl" />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   const lastBackup = data?.last_successful_backup;
@@ -145,6 +174,12 @@ export default function OverviewPage({ onNavigate }) {
           Refresh Live Status
         </button>
       </div>
+
+      <NextActionChecklist
+        datasetsHealth={data?.datasets_health || []}
+        onNavigate={onNavigate}
+        refreshKey={refreshKey}
+      />
 
       {/* Plain-English Visual Pipeline */}
       <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-sm">
@@ -196,39 +231,42 @@ export default function OverviewPage({ onNavigate }) {
       {/* Key KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         <MetricCard
-          title="Total Datasets"
+          title="Protected Datasets"
           value={data?.total_datasets ?? 0}
-          subtitle="Collections actively tracked under backup & retention policies"
+          subtitle="Tables of data covered by a backup & cleanup rule"
           icon={Database}
           accent="indigo"
         />
         <MetricCard
           title="Saved Backups"
+          term="Backup versions"
           value={data?.total_backups ?? 0}
           subtitle={`${data?.successful_backups ?? 0} successful • ${
             data?.failed_backups ?? 0
           } failed`}
-          tooltip="Backup version: Each snapshot saves a new numbered copy without overwriting older backups."
+          tooltip="Each backup is saved as a new numbered copy (v1, v2, ...). Older copies are never overwritten, so you can always go back."
           icon={Archive}
           accent="emerald"
         />
         <MetricCard
-          title="Integrity Alerts"
+          title="Tamper Alerts"
+          term="Tamper Seal (SHA-256)"
           value={(data?.checksum_failures ?? 0) + (data?.failed_backups ?? 0)}
           subtitle={
             (data?.checksum_failures ?? 0) > 0
-              ? `${data.checksum_failures} snapshot(s) failed SHA-256 verification`
-              : "Zero tampering or corruption detected across snapshots"
+              ? `${data.checksum_failures} backup(s) changed since they were saved`
+              : "No backup has been changed or damaged since it was saved"
           }
-          tooltip="Checksum: SHA-256 digital fingerprint checked before recovery to detect file corruption."
+          tooltip="Every backup gets a digital fingerprint (SHA-256) when it is saved. Before any recovery we re-check it: if even one byte changed, the backup is refused."
           icon={(data?.checksum_failures ?? 0) > 0 ? ShieldAlert : CheckCircle2}
           accent={(data?.checksum_failures ?? 0) > 0 ? "rose" : "emerald"}
         />
         <MetricCard
-          title="Latest Measured RTO"
+          title="Recovery Speed"
+          term="RTO (Recovery Time Objective)"
           value={latestReport ? `${latestReport.total_rto_seconds.toFixed(3)}s` : "Not Tested"}
-          subtitle="RTO: Actual time measured to restore & verify all records"
-          tooltip="RTO (Recovery Time Objective): Total seconds from restore start until data-integrity validation completed."
+          subtitle="Real time it took to restore and check every row in the last drill"
+          tooltip="How long recovery actually took, measured with a stopwatch from start of restore until every row was verified. Lower is better."
           icon={Clock}
           accent="indigo"
           badge={
@@ -252,19 +290,21 @@ export default function OverviewPage({ onNavigate }) {
         />
         <MetricCard
           title="Backup Storage Used"
+          term="Retention"
           value={formatBytes(data?.total_backup_storage_bytes ?? 0)}
-          subtitle={`${data?.retention_eligible_count ?? 0} expired snapshot(s) eligible for cleanup`}
+          subtitle={`${data?.retention_eligible_count ?? 0} old backup(s) past their keep-for period and safe to clean up`}
           icon={HardDrive}
         />
         <MetricCard
-          title="Latest Data Validation"
+          title="Last Row-by-Row Check"
+          term="Validation"
           value={latestReport ? latestReport.validation_status : "Pending"}
           subtitle={
             latestReport
               ? `${latestReport.records_recovered}/${latestReport.records_expected} records matched in ${latestReport.target_location}`
-              : "Verify a backup in Recovery Center to confirm row integrity"
+              : "Run a recovery drill to confirm every row comes back intact"
           }
-          tooltip="Validation: Compares every restored row against expected backup data using canonical JSON."
+          tooltip="After a test restore, every row is compared field by field with the backup. PASS means nothing is missing, extra or altered."
           icon={ShieldCheck}
           accent={latestReport?.validation_status === "FAIL" ? "rose" : "emerald"}
         />

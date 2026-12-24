@@ -6,13 +6,9 @@ set -euo pipefail
 
 APP_DIR="/opt/data-resilience"
 
-echo "[1/6] Installing OS packages (Python, Node.js, Nginx)..."
+echo "[1/6] Installing OS packages (Python, Nginx)..."
 sudo apt-get update -y
 sudo apt-get install -y python3-venv python3-pip nginx curl
-if ! command -v npm >/dev/null 2>&1; then
-  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-  sudo apt-get install -y nodejs
-fi
 
 echo "[2/6] Setting up Python virtual environment..."
 cd "${APP_DIR}"
@@ -21,10 +17,18 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r backend/requirements.txt
 
-echo "[3/6] Building React frontend for production..."
-cd "${APP_DIR}/frontend"
-npm ci
-npm run build
+echo "[3/6] Preparing React frontend..."
+if [ -f "${APP_DIR}/frontend/dist/index.html" ]; then
+  echo "Pre-built frontend/dist found; skipping Node.js build on EC2."
+else
+  if ! command -v npm >/dev/null 2>&1; then
+    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+  fi
+  cd "${APP_DIR}/frontend"
+  npm ci
+  npm run build
+fi
 
 echo "[4/6] Configuring systemd service for FastAPI..."
 sudo cp "${APP_DIR}/aws/deployment/resilience-api.service" /etc/systemd/system/resilience-api.service

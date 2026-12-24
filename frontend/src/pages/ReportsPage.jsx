@@ -4,7 +4,7 @@ import { api, formatTimestamp } from "../services/api";
 import StatusBadge from "../components/StatusBadge";
 import InfoTooltip from "../components/InfoTooltip";
 
-export default function ReportsPage() {
+export default function ReportsPage({ onNavigate }) {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,7 +36,7 @@ export default function ReportsPage() {
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Recovery Reports</h2>
           <p className="text-sm text-slate-600">
-            Auditable proof of recovery tests, measured RTO speed, and downloadable JSON/CSV
+            Auditable proof of recovery tests, measured recovery speed (RTO), and downloadable JSON/CSV
             reports.
           </p>
         </div>
@@ -78,7 +78,7 @@ export default function ReportsPage() {
         </div>
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div className="text-xs font-semibold uppercase text-slate-500">
-            Average Measured RTO
+            Average Recovery Speed (RTO)
           </div>
           <div className="mt-1 text-2xl font-bold font-mono text-slate-900">
             {avgRto !== null ? `${avgRto.toFixed(4)}s` : "—"}
@@ -101,8 +101,8 @@ export default function ReportsPage() {
               <th className="px-4 py-3">Dataset</th>
               <th className="px-4 py-3">
                 <span className="inline-flex items-center">
-                  Restore / Total RTO
-                  <InfoTooltip text="RTO: Total elapsed seconds from restore start until record-level validation completed." />
+                  Recovery Speed (RTO)
+                  <InfoTooltip text="Recovery Speed (RTO): real seconds from the start of the restore until every row was checked. Shown as restore time / total time." />
                 </span>
               </th>
               <th className="px-4 py-3">Validation</th>
@@ -110,7 +110,7 @@ export default function ReportsPage() {
               <th className="px-4 py-3">Recovered</th>
               <th className="px-4 py-3">Missing</th>
               <th className="px-4 py-3">Mismatched</th>
-              <th className="px-4 py-3">Checksum</th>
+              <th className="px-4 py-3">Tamper Seal</th>
               <th className="px-4 py-3">Result</th>
               <th className="px-4 py-3 text-right">Download / View</th>
             </tr>
@@ -125,7 +125,12 @@ export default function ReportsPage() {
             ) : reports.length === 0 ? (
               <tr>
                 <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
-                  No recovery reports yet. Run a test in Recovery Center to generate one.
+                  <div>No recovery reports yet. A report is saved every time a recovery drill runs.</div>
+                  {onNavigate && (
+                    <button type="button" onClick={() => onNavigate("demo")} className="mt-3 px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+                      Run a 4-click drill in the Demo Lab
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (

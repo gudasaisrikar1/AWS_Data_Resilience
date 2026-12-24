@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Archive, ShieldAlert, Eye, RotateCcw, Bug } from "lucide-react";
 import { api, formatBytes, formatTimestamp } from "../services/api";
+import { useToast } from "../components/Toast";
 import StatusBadge from "../components/StatusBadge";
 import InfoTooltip from "../components/InfoTooltip";
 import RecordTable from "../components/RecordTable";
 import ConfirmModal from "../components/ConfirmModal";
 
 export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
+  const toast = useToast();
   const [backups, setBackups] = useState([]);
   const [datasets, setDatasets] = useState([]);
   const [selectedDataset, setSelectedDataset] = useState("");
@@ -45,7 +47,9 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
     setBusyId("create");
     setBanner(null);
     try {
-      const bkp = await api.createBackup(createTarget);
+      const bkp = await toast.track(`Saving a backup of ${createTarget}...`, () => api.createBackup(createTarget), {
+        success: (b) => (b.status === "FAILED" ? "Backup failed, see details" : `Backup ${b.backup_id} saved`),
+      });
       setBanner({
         type: bkp.status === "FAILED" ? "error" : "success",
         text:
@@ -180,8 +184,8 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
               <th className="px-4 py-3">File Size</th>
               <th className="px-4 py-3">
                 <span className="inline-flex items-center">
-                  Checksum
-                  <InfoTooltip text="Checksum: A SHA-256 fingerprint used to detect accidental file modification or corruption." />
+                  Tamper Seal
+                  <InfoTooltip text="Tamper Seal (SHA-256): a digital fingerprint taken when the backup was saved. If the file changes by even one byte, the seal no longer matches." />
                 </span>
               </th>
               <th className="px-4 py-3">Backup Status</th>
@@ -198,7 +202,10 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
             ) : backups.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  No backups found. Click &ldquo;Create Backup&rdquo; above to generate a snapshot.
+                  <div>No backups yet. A backup is a sealed, numbered copy of a dataset.</div>
+                  <button type="button" disabled={!createTarget || Boolean(busyId)} onClick={handleCreateBackup} className="mt-3 px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+                    {createTarget ? `Back up ${createTarget} now` : "Pick a dataset above to back it up"}
+                  </button>
                 </td>
               </tr>
             ) : (
@@ -296,7 +303,7 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
                 {formatTimestamp(detail.metadata.retention_expires_at)}
               </div>
               <div className="col-span-2 md:col-span-4">
-                <span className="text-slate-500">SHA-256 Checksum:</span>{" "}
+                <span className="text-slate-500">Tamper Seal (SHA-256):</span>{" "}
                 <span className="font-mono break-all">{detail.metadata.checksum || "—"}</span>
               </div>
               <div className="col-span-2 md:col-span-4">

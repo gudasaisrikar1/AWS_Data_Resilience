@@ -147,7 +147,7 @@ export default function DatasetsPage({ onBackupCreated }) {
         <div>
           <h2 className="text-2xl font-bold text-slate-900">Dataset Management</h2>
           <p className="text-sm text-slate-600">
-            Business collections protected by this platform. Set how critical each dataset is, how
+            Business data tables protected by this platform. Set how critical each dataset is, how
             often it is backed up, and how long copies are retained.
           </p>
         </div>
@@ -305,7 +305,10 @@ export default function DatasetsPage({ onBackupCreated }) {
             ) : datasets.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  No datasets registered yet. Click &ldquo;Add Dataset&rdquo; to begin.
+                  <div>No datasets yet. A dataset is a table of business data you want protected.</div>
+                  <button type="button" onClick={() => setShowAdd(true)} className="mt-3 px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+                    Add your first dataset
+                  </button>
                 </td>
               </tr>
             ) : (
