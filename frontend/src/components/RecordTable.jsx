@@ -5,7 +5,7 @@ export default function RecordTable({ records = [], emptyText = "No records to d
 
   if (!records || records.length === 0) {
     return (
-      <div className="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-lg border border-slate-200">
+      <div className="rounded-[14px] border border-dashed border-line-strong bg-white/[0.02] p-6 text-center text-[12.5px] text-muted">
         {emptyText}
       </div>
     );
@@ -20,26 +20,22 @@ export default function RecordTable({ records = [], emptyText = "No records to d
 
   return (
     <div className="space-y-2.5 flex-1 min-h-0 flex flex-col">
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-500">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[11.5px] text-faint">
           Showing {records.length} record{records.length === 1 ? "" : "s"}
         </span>
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs">
+        <div className="segmented">
           <button
             type="button"
+            data-active={viewMode === "table"}
             onClick={() => setViewMode("table")}
-            className={`px-2.5 py-1 rounded-md font-medium ${
-              viewMode === "table" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
-            }`}
           >
             Table View
           </button>
           <button
             type="button"
+            data-active={viewMode === "json"}
             onClick={() => setViewMode("json")}
-            className={`px-2.5 py-1 rounded-md font-medium ${
-              viewMode === "json" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
-            }`}
           >
             Raw JSON
           </button>
@@ -47,20 +43,26 @@ export default function RecordTable({ records = [], emptyText = "No records to d
       </div>
 
       {viewMode === "table" ? (
-        <div className="overflow-auto border border-slate-200 rounded-lg flex-1">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase sticky top-0">
+        <div className="overflow-auto rounded-[14px] border border-line bg-bg/40 flex-1">
+          <table className="w-full text-left text-[12px]">
+            <thead className="sticky top-0 bg-surface-2/95 backdrop-blur border-b border-line text-faint uppercase">
               <tr>
                 {columns.map((col) => (
-                  <th key={col} className="px-3 py-2 font-semibold whitespace-nowrap">
+                  <th
+                    key={col}
+                    className="px-3 py-2 text-[10.5px] font-medium tracking-[0.06em] whitespace-nowrap"
+                  >
                     {col}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-line">
               {records.map((rec, idx) => (
-                <tr key={rec._id || rec.customer_id || rec.order_id || idx} className="hover:bg-slate-50">
+                <tr
+                  key={rec._id || rec.customer_id || rec.order_id || idx}
+                  className="transition-colors hover:bg-white/[0.03]"
+                >
                   {columns.map((col) => {
                     const val = rec[col];
                     const display =
@@ -70,7 +72,10 @@ export default function RecordTable({ records = [], emptyText = "No records to d
                         ? JSON.stringify(val)
                         : String(val);
                     return (
-                      <td key={col} className="px-3 py-2 font-mono text-slate-800 whitespace-nowrap">
+                      <td
+                        key={col}
+                        className="px-3 py-2 font-mono text-[11.5px] text-fg/85 whitespace-nowrap"
+                      >
                         {display}
                       </td>
                     );
@@ -81,7 +86,7 @@ export default function RecordTable({ records = [], emptyText = "No records to d
           </table>
         </div>
       ) : (
-        <pre className="flex-1 overflow-auto bg-slate-900 text-slate-100 p-4 rounded-lg text-xs font-mono">
+        <pre className="flex-1 overflow-auto rounded-[14px] border border-line bg-bg p-4 text-[11.5px] font-mono text-fg/85">
           {JSON.stringify(records, null, 2)}
         </pre>
       )}

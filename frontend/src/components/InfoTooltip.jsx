@@ -13,13 +13,13 @@ export default function InfoTooltip({ text }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="text-slate-400 hover:text-indigo-600 focus:outline-none"
+        className="text-faint hover:text-accent focus:outline-none transition-colors"
         aria-label="More information"
       >
-        <HelpCircle className="w-4 h-4" />
+        <HelpCircle className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2.5 rounded-lg bg-slate-900 text-white text-xs leading-relaxed shadow-lg z-40 pointer-events-none">
+        <span className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-[12px] bg-raised p-3 text-[11.5px] leading-relaxed text-fg shadow-glow pointer-events-none border border-line-strong">
           {text}
         </span>
       )}

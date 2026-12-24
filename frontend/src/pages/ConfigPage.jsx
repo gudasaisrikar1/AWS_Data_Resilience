@@ -88,72 +88,65 @@ export default function ConfigPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            System Configuration, Scheduler & Retention
+          <p className="eyebrow">System config</p>
+          <h2 className="page-title mt-2">
+            Configuration, Scheduler &amp; Retention
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="page-sub">
             Manage automated backup schedules, safely clean up expired copies, and inspect audit
             logs.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={loadAll}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-        >
-          <RefreshCw className="w-4 h-4" />
+        <button type="button" onClick={loadAll} className="btn btn-secondary">
+          <RefreshCw className="h-4 w-4" />
           Refresh
         </button>
       </div>
 
       {message && (
         <div
-          className={`p-3.5 rounded-xl border text-sm ${
+          className={`rounded-[14px] border px-4 py-3 text-[13px] leading-relaxed ${
             message.type === "error"
-              ? "bg-rose-50 border-rose-200 text-rose-700"
-              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+              ? "border-accent-3/30 bg-accent-3/10 text-accent-3"
+              : "border-ok/30 bg-ok/10 text-ok"
           }`}
         >
           {message.text}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Runtime Architecture & Storage Mode
-            </h3>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="card space-y-4 p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="card-title">Runtime Architecture &amp; Storage Mode</h3>
             {health && <StatusBadge value={health.status} />}
           </div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="text-slate-500">Operating Mode:</div>
-            <div className="font-mono font-semibold">{config?.app_mode}</div>
-            <div className="text-slate-500">Database Engine:</div>
-            <div>{config?.database_engine}</div>
-            <div className="text-slate-500">Storage Engine:</div>
-            <div>{config?.storage_engine}</div>
-            <div className="text-slate-500">Database Name:</div>
-            <div className="font-mono">{config?.database_name}</div>
-            <div className="text-slate-500">Snapshot Location:</div>
-            <div className="font-mono break-all">{config?.backup_location}</div>
-            <div className="text-slate-500">Default Retention:</div>
-            <div>{config?.default_retention_days} days</div>
+          <div className="tile grid grid-cols-1 gap-2.5 p-4 text-[12.5px] sm:grid-cols-2">
+            <div className="text-faint">Operating Mode:</div>
+            <div className="font-mono font-medium text-accent-2">{config?.app_mode}</div>
+            <div className="text-faint">Database Engine:</div>
+            <div className="text-fg/90">{config?.database_engine}</div>
+            <div className="text-faint">Storage Engine:</div>
+            <div className="text-fg/90">{config?.storage_engine}</div>
+            <div className="text-faint">Database Name:</div>
+            <div className="font-mono text-fg/90">{config?.database_name}</div>
+            <div className="text-faint">Snapshot Location:</div>
+            <div className="break-all font-mono text-fg/90">{config?.backup_location}</div>
+            <div className="text-faint">Default Retention:</div>
+            <div className="text-fg/90">{config?.default_retention_days} days</div>
           </div>
-          <p className="text-xs text-slate-500 pt-1">
+          <p className="text-[12px] leading-relaxed text-faint">
             Security guarantee: AWS access keys and database credentials are never exposed in the
             browser UI.
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Automated Backup Scheduler
-            </h3>
+        <div className="card space-y-4 p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="card-title">Automated Backup Scheduler</h3>
             <StatusBadge
               value={scheduler?.enabled ? "SUCCESS" : "PENDING"}
               label={scheduler?.enabled ? "Running" : "Paused"}
@@ -164,36 +157,32 @@ export default function ConfigPage() {
             <button
               type="button"
               onClick={toggleScheduler}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg ${
-                scheduler?.enabled
-                  ? "bg-amber-100 text-amber-900 hover:bg-amber-200"
-                  : "bg-emerald-600 text-white hover:bg-emerald-700"
-              }`}
+              className={`btn btn-sm ${scheduler?.enabled ? "btn-warn" : "btn-ok"}`}
             >
               {scheduler?.enabled ? "Pause Auto-Scheduler" : "Enable Auto-Scheduler"}
             </button>
             <button
               type="button"
               onClick={() => runSchedulerNow(false)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800"
+              className="btn btn-secondary btn-sm"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="h-3.5 w-3.5" />
               Run Due Backups Now
             </button>
             <button
               type="button"
               onClick={() => runSchedulerNow(true)}
-              className="px-3.5 py-2 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100"
+              className="btn btn-accent btn-sm"
             >
               Force All Scheduled
             </button>
           </div>
 
-          <div className="border-t border-slate-100 pt-3 space-y-1.5 text-xs">
+          <div className="space-y-2 border-t border-line pt-4 text-[12px]">
             {(scheduler?.plan || []).map((p) => (
-              <div key={p.dataset_name} className="flex items-center justify-between">
-                <span className="font-mono font-semibold text-slate-800">{p.dataset_name}</span>
-                <span className="text-slate-600">
+              <div key={p.dataset_name} className="flex items-center justify-between gap-3">
+                <span className="font-mono font-medium text-fg/90">{p.dataset_name}</span>
+                <span className="text-right text-muted">
                   {p.backup_frequency} •{" "}
                   {p.next_due_at
                     ? p.is_due_now
@@ -208,14 +197,14 @@ export default function ConfigPage() {
       </div>
 
       {/* Retention Management */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Retention Rules & Latest-Backup Protection
+            <h3 className="card-title flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-ok" />
+              Retention Rules &amp; Latest-Backup Protection
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="card-desc">
               Each dataset&apos;s newest valid backup is always protected so cleanup can never
               leave a dataset unprotected.
             </p>
@@ -224,47 +213,49 @@ export default function ConfigPage() {
             type="button"
             disabled={eligibleCount === 0}
             onClick={() => setConfirmPurge(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-50"
+            className="btn btn-danger btn-sm"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="h-3.5 w-3.5" />
             Purge Eligible Expired ({eligibleCount})
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 uppercase text-slate-500">
+          <table className="data-table data-table-sm text-[12px]">
+            <thead>
               <tr>
-                <th className="px-4 py-2.5">Backup ID</th>
-                <th className="px-4 py-2.5">Dataset</th>
-                <th className="px-4 py-2.5">Version</th>
-                <th className="px-4 py-2.5">Size</th>
-                <th className="px-4 py-2.5">Expires At</th>
-                <th className="px-4 py-2.5">Protection / Eligibility</th>
+                <th>Backup ID</th>
+                <th>Dataset</th>
+                <th>Version</th>
+                <th>Size</th>
+                <th>Expires At</th>
+                <th>Protection / Eligibility</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {retention.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted">
                     No backups recorded yet.
                   </td>
                 </tr>
               ) : (
                 retention.map((item) => (
                   <tr key={item.backup_id}>
-                    <td className="px-4 py-2.5 font-mono font-semibold">{item.backup_id}</td>
-                    <td className="px-4 py-2.5">{item.dataset}</td>
-                    <td className="px-4 py-2.5">v{item.version}</td>
-                    <td className="px-4 py-2.5">{formatBytes(item.file_size_bytes)}</td>
-                    <td className="px-4 py-2.5">{formatTimestamp(item.retention_expires_at)}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="font-mono font-medium text-fg">{item.backup_id}</td>
+                    <td>{item.dataset}</td>
+                    <td className="font-mono">v{item.version}</td>
+                    <td>{formatBytes(item.file_size_bytes)}</td>
+                    <td className="text-[11.5px] text-muted">
+                      {formatTimestamp(item.retention_expires_at)}
+                    </td>
+                    <td>
                       <span
-                        className={`inline-block px-2 py-0.5 rounded font-medium ${
+                        className={`inline-flex rounded-[8px] px-2 py-1 text-[11px] font-medium ${
                           item.eligible_for_deletion
-                            ? "bg-rose-50 text-rose-700"
+                            ? "bg-accent-3/15 text-accent-3"
                             : item.is_latest_valid
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-700"
+                            ? "bg-ok/15 text-ok"
+                            : "bg-white/[0.06] text-muted"
                         }`}
                       >
                         {item.reason}
@@ -279,15 +270,15 @@ export default function ConfigPage() {
       </div>
 
       {/* Audit Trail */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Monitoring & Audit History</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="card-title">Monitoring &amp; Audit History</h3>
+            <p className="card-desc">
               Structured local audit events (mirrors CloudWatch Logs in AWS deployment).
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-xs">
+          <div className="segmented flex-wrap">
             {[
               { id: "ALL", label: "All" },
               { id: "BACKUPS", label: "Backups" },
@@ -297,30 +288,29 @@ export default function ConfigPage() {
               <button
                 key={tab.id}
                 type="button"
+                data-active={auditFilter === tab.id}
                 onClick={() => setAuditFilter(tab.id)}
-                className={`px-2.5 py-1 rounded-md font-medium ${
-                  auditFilter === tab.id
-                    ? "bg-indigo-600 text-white"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
               >
                 {tab.label}
               </button>
             ))}
           </div>
         </div>
-        <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+        <div className="max-h-80 divide-y divide-line overflow-y-auto">
           {filteredAudit.map((evt) => (
-            <div key={evt.event_id} className="px-5 py-2.5 flex items-start justify-between gap-4 text-xs">
-              <div>
-                <div className="flex items-center gap-2">
+            <div
+              key={evt.event_id}
+              className="flex items-start justify-between gap-4 px-5 py-3 text-[12px]"
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge value={evt.severity} />
-                  <span className="font-mono font-semibold text-slate-800">{evt.event_type}</span>
-                  {evt.dataset && <span className="text-slate-500">• {evt.dataset}</span>}
+                  <span className="font-mono font-medium text-fg/90">{evt.event_type}</span>
+                  {evt.dataset && <span className="text-faint">• {evt.dataset}</span>}
                 </div>
-                <p className="mt-1 text-slate-700">{evt.message}</p>
+                <p className="mt-1.5 leading-relaxed text-fg/75">{evt.message}</p>
               </div>
-              <span className="text-slate-400 whitespace-nowrap">
+              <span className="whitespace-nowrap text-[11px] text-faint">
                 {formatTimestamp(evt.timestamp)}
               </span>
             </div>

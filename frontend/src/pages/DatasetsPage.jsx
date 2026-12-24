@@ -142,11 +142,12 @@ export default function DatasetsPage({ onBackupCreated }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Dataset Management</h2>
-          <p className="text-sm text-slate-600">
+          <p className="eyebrow">Datasets</p>
+          <h2 className="page-title mt-2">Dataset Management</h2>
+          <p className="page-sub">
             Business collections protected by this platform. Set how critical each dataset is, how
             often it is backed up, and how long copies are retained.
           </p>
@@ -154,19 +155,19 @@ export default function DatasetsPage({ onBackupCreated }) {
         <button
           type="button"
           onClick={() => setShowAdd((v) => !v)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-sm"
+          className="btn btn-primary"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="h-4 w-4" />
           Add Dataset
         </button>
       </div>
 
       {message && (
         <div
-          className={`p-3.5 rounded-xl border text-sm ${
+          className={`rounded-[14px] border px-4 py-3 text-[13px] leading-relaxed ${
             message.type === "error"
-              ? "bg-rose-50 border-rose-200 text-rose-700"
-              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+              ? "border-accent-3/30 bg-accent-3/10 text-accent-3"
+              : "border-ok/30 bg-ok/10 text-ok"
           }`}
         >
           {message.text}
@@ -176,10 +177,10 @@ export default function DatasetsPage({ onBackupCreated }) {
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4"
+          className="card grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-3"
         >
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="field-label">
               Dataset Name (e.g. orders, transactions)
             </label>
             <input
@@ -187,17 +188,15 @@ export default function DatasetsPage({ onBackupCreated }) {
               value={newForm.dataset_name}
               onChange={(e) => setNewForm({ ...newForm, dataset_name: e.target.value })}
               placeholder="orders"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Business Criticality
-            </label>
+            <label className="field-label">Business Criticality</label>
             <select
               value={newForm.classification}
               onChange={(e) => setNewForm({ ...newForm, classification: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             >
               <option value="Critical">Critical (Highest priority)</option>
               <option value="High">High</option>
@@ -206,13 +205,11 @@ export default function DatasetsPage({ onBackupCreated }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Backup Schedule
-            </label>
+            <label className="field-label">Backup Schedule</label>
             <select
               value={newForm.backup_frequency}
               onChange={(e) => setNewForm({ ...newForm, backup_frequency: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             >
               <option value="hourly">Every Hour</option>
               <option value="every_6_hours">Every 6 Hours</option>
@@ -222,7 +219,7 @@ export default function DatasetsPage({ onBackupCreated }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="field-label">
               Retention Period (Days to keep backups)
             </label>
             <input
@@ -231,168 +228,159 @@ export default function DatasetsPage({ onBackupCreated }) {
               max="3650"
               value={newForm.retention_days}
               onChange={(e) => setNewForm({ ...newForm, retention_days: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Generate Sample Records
-            </label>
+            <label className="field-label">Generate Sample Records</label>
             <input
               type="number"
               min="0"
               max="5000"
               value={newForm.seed_count}
               onChange={(e) => setNewForm({ ...newForm, seed_count: e.target.value })}
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Description
-            </label>
+            <label className="field-label">Description</label>
             <input
               value={newForm.description}
               onChange={(e) => setNewForm({ ...newForm, description: e.target.value })}
               placeholder="Customer purchase orders"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+              className="input"
             />
           </div>
-          <div className="md:col-span-3 flex justify-end gap-2">
+          <div className="flex justify-end gap-2.5 md:col-span-3">
             <button
               type="button"
               onClick={() => setShowAdd(false)}
-              className="px-4 py-2 text-sm border border-slate-300 rounded-lg text-slate-700"
+              className="btn btn-secondary"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-            >
+            <button type="submit" className="btn btn-primary">
               Create Dataset
             </button>
           </div>
         </form>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Dataset Name</th>
-              <th className="px-4 py-3">
-                <span className="inline-flex items-center">
-                  Classification
-                  <InfoTooltip text="Indicates business impact if this dataset is lost or corrupted." />
-                </span>
-              </th>
-              <th className="px-4 py-3">Record Count</th>
-              <th className="px-4 py-3">Backup Frequency</th>
-              <th className="px-4 py-3">Retention Period</th>
-              <th className="px-4 py-3">Last Backup</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  Loading datasets...
-                </td>
+                <th>Dataset Name</th>
+                <th>
+                  <span className="inline-flex items-center">
+                    Classification
+                    <InfoTooltip text="Indicates business impact if this dataset is lost or corrupted." />
+                  </span>
+                </th>
+                <th>Record Count</th>
+                <th>Backup Frequency</th>
+                <th>Retention Period</th>
+                <th>Last Backup</th>
+                <th>Status</th>
+                <th className="text-right">Actions</th>
               </tr>
-            ) : datasets.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  No datasets registered yet. Click &ldquo;Add Dataset&rdquo; to begin.
-                </td>
-              </tr>
-            ) : (
-              datasets.map((ds) => (
-                <tr key={ds.dataset_name} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-slate-900">{ds.dataset_name}</div>
-                    {ds.description && (
-                      <div className="text-xs text-slate-500">{ds.description}</div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={ds.classification} />
-                  </td>
-                  <td className="px-4 py-3 font-mono">{ds.record_count}</td>
-                  <td className="px-4 py-3">
-                    {FREQ_LABELS[ds.backup_frequency] || ds.backup_frequency}
-                  </td>
-                  <td className="px-4 py-3">{ds.retention_days} days</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {formatTimestamp(ds.last_backup_at)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={ds.last_backup_status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        disabled={busyKey === `backup:${ds.dataset_name}`}
-                        onClick={() => handleQuickBackup(ds.dataset_name)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-md hover:bg-indigo-100 disabled:opacity-50"
-                      >
-                        <Play className="w-3.5 h-3.5" />
-                        {busyKey === `backup:${ds.dataset_name}` ? "Saving..." : "Backup"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyKey === `seed:${ds.dataset_name}`}
-                        onClick={() => handleSeed(ds.dataset_name)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200 disabled:opacity-50"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        +5 Rows
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleViewRecords(ds.dataset_name)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        Rows
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openPolicy(ds)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 rounded-md"
-                      >
-                        <Sliders className="w-3.5 h-3.5" />
-                        Rules
-                      </button>
-                    </div>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-muted">
+                    Loading datasets...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : datasets.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-muted">
+                    No datasets registered yet. Click &ldquo;Add Dataset&rdquo; to begin.
+                  </td>
+                </tr>
+              ) : (
+                datasets.map((ds) => (
+                  <tr key={ds.dataset_name}>
+                    <td>
+                      <div className="font-medium text-fg">{ds.dataset_name}</div>
+                      {ds.description && (
+                        <div className="mt-0.5 text-[11.5px] text-muted">{ds.description}</div>
+                      )}
+                    </td>
+                    <td>
+                      <StatusBadge value={ds.classification} />
+                    </td>
+                    <td className="font-mono text-[12px]">{ds.record_count}</td>
+                    <td className="text-fg/85">
+                      {FREQ_LABELS[ds.backup_frequency] || ds.backup_frequency}
+                    </td>
+                    <td className="text-fg/85">{ds.retention_days} days</td>
+                    <td className="text-[11.5px] text-muted">
+                      {formatTimestamp(ds.last_backup_at)}
+                    </td>
+                    <td>
+                      <StatusBadge value={ds.last_backup_status} />
+                    </td>
+                    <td>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busyKey === `backup:${ds.dataset_name}`}
+                          onClick={() => handleQuickBackup(ds.dataset_name)}
+                          className="btn btn-accent btn-sm"
+                        >
+                          <Play className="h-3.5 w-3.5" />
+                          {busyKey === `backup:${ds.dataset_name}` ? "Saving..." : "Backup"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyKey === `seed:${ds.dataset_name}`}
+                          onClick={() => handleSeed(ds.dataset_name)}
+                          className="btn btn-secondary btn-sm"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          +5 Rows
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleViewRecords(ds.dataset_name)}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Rows
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openPolicy(ds)}
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <Sliders className="h-3.5 w-3.5" />
+                          Rules
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <form
-            onSubmit={handleUpdatePolicy}
-            className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4"
-          >
-            <h3 className="text-base font-semibold text-slate-900">
-              Edit Backup Policy: <span className="font-mono">{editing.dataset_name}</span>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <form onSubmit={handleUpdatePolicy} className="card w-full max-w-md space-y-4 p-6">
+            <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
+              Edit Backup Policy:{" "}
+              <span className="font-mono text-accent-2">{editing.dataset_name}</span>
             </h3>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Classification
-              </label>
+              <label className="field-label">Classification</label>
               <select
                 value={policyForm.classification}
                 onChange={(e) => setPolicyForm({ ...policyForm, classification: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="input"
               >
                 <option value="Critical">Critical</option>
                 <option value="High">High</option>
@@ -401,15 +389,13 @@ export default function DatasetsPage({ onBackupCreated }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Backup Frequency
-              </label>
+              <label className="field-label">Backup Frequency</label>
               <select
                 value={policyForm.backup_frequency}
                 onChange={(e) =>
                   setPolicyForm({ ...policyForm, backup_frequency: e.target.value })
                 }
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="input"
               >
                 <option value="hourly">Every Hour</option>
                 <option value="every_6_hours">Every 6 Hours</option>
@@ -419,30 +405,25 @@ export default function DatasetsPage({ onBackupCreated }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Retention Period (Days)
-              </label>
+              <label className="field-label">Retention Period (Days)</label>
               <input
                 type="number"
                 min="1"
                 max="3650"
                 value={policyForm.retention_days}
                 onChange={(e) => setPolicyForm({ ...policyForm, retention_days: e.target.value })}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
+                className="input"
               />
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 text-sm border border-slate-300 rounded-lg text-slate-700"
+                className="btn btn-secondary"
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-              >
+              <button type="submit" className="btn btn-primary">
                 Save Policy
               </button>
             </div>
@@ -451,22 +432,24 @@ export default function DatasetsPage({ onBackupCreated }) {
       )}
 
       {preview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-4xl w-full p-6 space-y-4 max-h-[88vh] flex flex-col">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="card flex max-h-[88vh] w-full max-w-4xl flex-col space-y-4 p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
                   Live Production Records:{" "}
-                  <span className="font-mono">{preview.metadata.dataset_name}</span>
+                  <span className="font-mono text-accent-2">
+                    {preview.metadata.dataset_name}
+                  </span>
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="mt-1 text-[12px] text-muted">
                   Total stored records: {preview.metadata.record_count} (read-only view)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setPreview(null)}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200"
+                className="btn btn-secondary btn-sm"
               >
                 Close
               </button>

@@ -31,171 +31,188 @@ export default function ReportsPage() {
       : null;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Recovery Reports</h2>
-          <p className="text-sm text-slate-600">
+          <p className="eyebrow">Proof &amp; exports</p>
+          <h2 className="page-title mt-2">Recovery Reports</h2>
+          <p className="page-sub">
             Auditable proof of recovery tests, measured RTO speed, and downloadable JSON/CSV
             reports.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => api.downloadAllReports("json").catch((e) => setError(e.message))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-700"
+            className="btn btn-secondary"
           >
-            <Download className="w-4 h-4" />
+            <Download className="h-4 w-4" />
             Export All JSON
           </button>
           <button
             type="button"
             onClick={() => api.downloadAllReports("csv").catch((e) => setError(e.message))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+            className="btn btn-primary"
           >
-            <Download className="w-4 h-4" />
+            <Download className="h-4 w-4" />
             Export All CSV
           </button>
         </div>
       </div>
 
       {/* Real summary metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-slate-500">Total Recovery Drills</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">{totalTests}</div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="card card-hover p-5">
+          <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
+            Total Recovery Drills
+          </div>
+          <div className="mt-2.5 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-fg">
+            {totalTests}
+          </div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-slate-500">Verification Pass Rate</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">
+        <div className="card card-hover p-5">
+          <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
+            Verification Pass Rate
+          </div>
+          <div className="mt-2.5 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-fg">
             {totalTests > 0 ? `${Math.round((passedTests / totalTests) * 100)}%` : "—"}
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="mt-2 text-[12px] text-muted">
             {passedTests} passed / {totalTests - passedTests} failed
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-slate-500">
+        <div className="card card-hover p-5">
+          <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
             Average Measured RTO
           </div>
-          <div className="mt-1 text-2xl font-bold font-mono text-slate-900">
+          <div className="mt-2.5 text-[32px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-fg">
             {avgRto !== null ? `${avgRto.toFixed(4)}s` : "—"}
           </div>
-          <div className="text-xs text-slate-500">Restore + full data validation duration</div>
+          <div className="mt-2 text-[12px] text-muted">
+            Restore + full data validation duration
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="rounded-[14px] border border-accent-3/30 bg-accent-3/10 px-4 py-3 text-[13px] text-accent-3">
           {error}
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Backup ID</th>
-              <th className="px-4 py-3">Dataset</th>
-              <th className="px-4 py-3">
-                <span className="inline-flex items-center">
-                  Restore / Total RTO
-                  <InfoTooltip text="RTO: Total elapsed seconds from restore start until record-level validation completed." />
-                </span>
-              </th>
-              <th className="px-4 py-3">Validation</th>
-              <th className="px-4 py-3">Expected</th>
-              <th className="px-4 py-3">Recovered</th>
-              <th className="px-4 py-3">Missing</th>
-              <th className="px-4 py-3">Mismatched</th>
-              <th className="px-4 py-3">Checksum</th>
-              <th className="px-4 py-3">Result</th>
-              <th className="px-4 py-3 text-right">Download / View</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
-                  Loading recovery reports...
-                </td>
+                <th>Backup ID</th>
+                <th>Dataset</th>
+                <th>
+                  <span className="inline-flex items-center">
+                    Restore / Total RTO
+                    <InfoTooltip text="RTO: Total elapsed seconds from restore start until record-level validation completed." />
+                  </span>
+                </th>
+                <th>Validation</th>
+                <th>Expected</th>
+                <th>Recovered</th>
+                <th>Missing</th>
+                <th>Mismatched</th>
+                <th>Checksum</th>
+                <th>Result</th>
+                <th className="text-right">Download / View</th>
               </tr>
-            ) : reports.length === 0 ? (
-              <tr>
-                <td colSpan={11} className="px-4 py-8 text-center text-slate-500">
-                  No recovery reports yet. Run a test in Recovery Center to generate one.
-                </td>
-              </tr>
-            ) : (
-              reports.map((r) => (
-                <tr key={r.report_id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold">{r.backup_id}</td>
-                  <td className="px-4 py-3">{r.dataset}</td>
-                  <td className="px-4 py-3 font-mono text-xs">
-                    {r.restore_duration_seconds.toFixed(3)}s /{" "}
-                    <strong>{r.total_rto_seconds.toFixed(3)}s</strong>
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={r.validation_status} />
-                  </td>
-                  <td className="px-4 py-3 font-mono">{r.records_expected}</td>
-                  <td className="px-4 py-3 font-mono">{r.records_recovered}</td>
-                  <td className="px-4 py-3 font-mono">{r.missing_records}</td>
-                  <td className="px-4 py-3 font-mono">{r.mismatched_records}</td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={r.checksum_status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={r.overall_recovery_status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setSelected(r)}
-                        className="p-1.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200"
-                        title="View report JSON"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          api.downloadSingleReport(r.report_id, "json").catch((e) => setError(e.message))
-                        }
-                        className="px-2 py-1 text-xs font-medium rounded bg-slate-100 text-slate-700 hover:bg-slate-200"
-                      >
-                        JSON
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          api.downloadSingleReport(r.report_id, "csv").catch((e) => setError(e.message))
-                        }
-                        className="px-2 py-1 text-xs font-medium rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
-                      >
-                        CSV
-                      </button>
-                    </div>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={11} className="px-4 py-10 text-center text-muted">
+                    Loading recovery reports...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : reports.length === 0 ? (
+                <tr>
+                  <td colSpan={11} className="px-4 py-10 text-center text-muted">
+                    No recovery reports yet. Run a test in Recovery Center to generate one.
+                  </td>
+                </tr>
+              ) : (
+                reports.map((r) => (
+                  <tr key={r.report_id}>
+                    <td className="font-mono text-[12px] font-medium text-fg">{r.backup_id}</td>
+                    <td>{r.dataset}</td>
+                    <td className="font-mono text-[12px]">
+                      {r.restore_duration_seconds.toFixed(3)}s /{" "}
+                      <strong className="font-semibold text-fg">
+                        {r.total_rto_seconds.toFixed(3)}s
+                      </strong>
+                    </td>
+                    <td>
+                      <StatusBadge value={r.validation_status} />
+                    </td>
+                    <td className="font-mono text-[12px]">{r.records_expected}</td>
+                    <td className="font-mono text-[12px]">{r.records_recovered}</td>
+                    <td className="font-mono text-[12px]">{r.missing_records}</td>
+                    <td className="font-mono text-[12px]">{r.mismatched_records}</td>
+                    <td>
+                      <StatusBadge value={r.checksum_status} />
+                    </td>
+                    <td>
+                      <StatusBadge value={r.overall_recovery_status} />
+                    </td>
+                    <td>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setSelected(r)}
+                          className="btn btn-secondary btn-sm"
+                          title="View report JSON"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            api
+                              .downloadSingleReport(r.report_id, "json")
+                              .catch((e) => setError(e.message))
+                          }
+                          className="btn btn-secondary btn-sm"
+                        >
+                          JSON
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            api
+                              .downloadSingleReport(r.report_id, "csv")
+                              .catch((e) => setError(e.message))
+                          }
+                          className="btn btn-accent btn-sm"
+                        >
+                          CSV
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="card flex max-h-[85vh] w-full max-w-3xl flex-col space-y-4 p-6">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
                   Report {selected.report_id}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="mt-1 text-[12px] text-muted">
                   Executed {formatTimestamp(selected.restore_started_at)} •{" "}
                   {selected.estimated_rpo_window}
                 </p>
@@ -203,12 +220,12 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200"
+                className="btn btn-secondary btn-sm"
               >
                 Close
               </button>
             </div>
-            <pre className="flex-1 overflow-auto bg-slate-900 text-slate-100 p-4 rounded-lg text-xs font-mono">
+            <pre className="flex-1 overflow-auto rounded-[14px] border border-line bg-bg p-4 text-[11.5px] font-mono text-fg/85">
               {JSON.stringify(selected, null, 2)}
             </pre>
           </div>

@@ -18,30 +18,36 @@ import InfoTooltip from "../components/InfoTooltip";
 
 function MetricCard({ title, value, subtitle, tooltip, icon: Icon, badge, accent = "slate" }) {
   const iconColors = {
-    indigo: "bg-indigo-50 text-indigo-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    rose: "bg-rose-50 text-rose-600",
-    amber: "bg-amber-50 text-amber-600",
-    slate: "bg-slate-100 text-slate-700",
+    indigo: "bg-accent/15 text-accent",
+    emerald: "bg-ok/15 text-ok",
+    rose: "bg-accent-3/15 text-accent-3",
+    amber: "bg-accent-2/15 text-accent-2",
+    slate: "bg-white/[0.06] text-muted",
   };
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <div className="card card-hover p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
             <span>{title}</span>
             {tooltip && <InfoTooltip text={tooltip} />}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-2xl font-bold text-slate-900 truncate">{value}</span>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <span className="truncate text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-fg">
+              {value}
+            </span>
             {badge}
           </div>
           {subtitle && (
-            <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{subtitle}</p>
+            <p className="mt-2 text-[12px] leading-relaxed text-muted">{subtitle}</p>
           )}
         </div>
-        <div className={`p-2.5 rounded-xl shrink-0 ${iconColors[accent] || iconColors.slate}`}>
-          <Icon className="w-5 h-5" />
+        <div
+          className={`grid size-10 shrink-0 place-items-center rounded-[12px] ${
+            iconColors[accent] || iconColors.slate
+          }`}
+        >
+          <Icon className="h-[18px] w-[18px]" />
         </div>
       </div>
     </div>
@@ -118,7 +124,7 @@ export default function OverviewPage({ onNavigate }) {
   };
 
   if (loading && !data) {
-    return <div className="p-8 text-sm text-slate-500">Loading resilience overview...</div>;
+    return <div className="p-8 text-[13px] text-muted">Loading resilience overview...</div>;
   }
 
   const lastBackup = data?.last_successful_backup;
@@ -127,31 +133,34 @@ export default function OverviewPage({ onNavigate }) {
   const maxRto = Math.max(...recentReports.map((r) => r.total_rto_seconds || 0.001), 0.001);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Data Resilience Overview</h2>
-          <p className="text-sm text-slate-600">
+          <p className="eyebrow">Overview</p>
+          <h2 className="page-title mt-2">
+            Data <span className="text-gradient">Resilience</span> Overview
+          </h2>
+          <p className="page-sub">
             End-to-end proof that your critical datasets are backed up, uncorrupted, and fast to
             recover.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={load}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-700"
-        >
-          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+        <button type="button" onClick={load} className="btn btn-secondary">
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           Refresh Live Status
         </button>
       </div>
 
       {/* Plain-English Visual Pipeline */}
-      <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h3 className="text-sm font-semibold">How This Platform Protects Your Data</h3>
-            <p className="text-xs text-slate-300">
+      <div className="card card-accent relative overflow-hidden p-5 sm:p-6">
+        <div aria-hidden="true" className="grid-lines pointer-events-none absolute inset-0" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="eyebrow">How it works</p>
+            <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.02em] text-fg sm:text-[20px]">
+              How This Platform Protects Your Data
+            </h3>
+            <p className="mt-2 text-[13px] leading-relaxed text-muted">
               Ordinary backups only copy files. We verify every snapshot fingerprint and prove
               every record restores intact into an isolated test table.
             </p>
@@ -159,23 +168,25 @@ export default function OverviewPage({ onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate("recovery")}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white rounded-lg"
+            className="btn btn-primary shrink-0"
           >
             Launch Recovery Drill
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="h-4 w-4" />
           </button>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="relative mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6">
           {PIPELINE_STEPS.map((step) => (
             <button
               key={step.num}
               type="button"
               onClick={() => onNavigate(step.page)}
-              className="text-left p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors"
+              className="depth tile-strong group p-3.5 text-left transition-colors hover:bg-white/[0.07] hover:[--depth-edge:rgba(255,236,224,0.24)]"
             >
-              <div className="text-[11px] font-bold text-indigo-300">STEP {step.num}</div>
-              <div className="text-xs font-semibold text-white mt-0.5">{step.title}</div>
-              <div className="text-[11px] text-slate-300 mt-0.5">{step.desc}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">
+                Step {step.num}
+              </div>
+              <div className="mt-1.5 text-[12.5px] font-medium text-fg">{step.title}</div>
+              <div className="mt-0.5 text-[11px] leading-snug text-muted">{step.desc}</div>
             </button>
           ))}
         </div>
@@ -183,10 +194,10 @@ export default function OverviewPage({ onNavigate }) {
 
       {banner && (
         <div
-          className={`p-3.5 rounded-xl border text-sm ${
+          className={`rounded-[14px] border px-4 py-3 text-[13px] leading-relaxed ${
             banner.type === "error"
-              ? "bg-rose-50 border-rose-200 text-rose-700"
-              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+              ? "border-accent-3/30 bg-accent-3/10 text-accent-3"
+              : "border-ok/30 bg-ok/10 text-ok"
           }`}
         >
           {banner.text}
@@ -194,7 +205,7 @@ export default function OverviewPage({ onNavigate }) {
       )}
 
       {/* Key KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           title="Total Datasets"
           value={data?.total_datasets ?? 0}
@@ -278,51 +289,49 @@ export default function OverviewPage({ onNavigate }) {
       </div>
 
       {/* Dataset Protection Scorecard */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">
-              Dataset Protection Scorecard
-            </h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="card-title">Dataset Protection Scorecard</h3>
+            <p className="card-desc">
               Live backup and recovery-verification status for each protected dataset.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate("datasets")}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+            className="btn btn-ghost btn-sm"
           >
-            Manage all datasets & rules →
+            Manage all datasets &amp; rules →
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3">Dataset</th>
-                <th className="px-4 py-3">Tier</th>
-                <th className="px-4 py-3">Rows</th>
-                <th className="px-4 py-3">Snapshots</th>
-                <th className="px-4 py-3">Last Backup</th>
-                <th className="px-4 py-3">Recovery Proof</th>
-                <th className="px-4 py-3">Measured RTO</th>
-                <th className="px-4 py-3 text-right">1-Click Actions</th>
+                <th>Dataset</th>
+                <th>Tier</th>
+                <th>Rows</th>
+                <th>Snapshots</th>
+                <th>Last Backup</th>
+                <th>Recovery Proof</th>
+                <th>Measured RTO</th>
+                <th className="text-right">1-Click Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {(data?.datasets_health || []).map((ds) => (
-                <tr key={ds.dataset_name} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-semibold text-slate-900">{ds.dataset_name}</td>
-                  <td className="px-4 py-3">
+                <tr key={ds.dataset_name}>
+                  <td className="font-medium text-fg">{ds.dataset_name}</td>
+                  <td>
                     <StatusBadge value={ds.classification} />
                   </td>
-                  <td className="px-4 py-3 font-mono">{ds.record_count}</td>
-                  <td className="px-4 py-3 font-mono">{ds.backup_count}</td>
-                  <td className="px-4 py-3">
+                  <td className="font-mono text-[12px]">{ds.record_count}</td>
+                  <td className="font-mono text-[12px]">{ds.backup_count}</td>
+                  <td>
                     <StatusBadge value={ds.last_backup_status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <StatusBadge
                       value={ds.latest_recovery_status}
                       label={
@@ -332,16 +341,16 @@ export default function OverviewPage({ onNavigate }) {
                       }
                     />
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs">
+                  <td className="font-mono text-[12px] text-muted">
                     {ds.latest_rto_seconds != null ? `${ds.latest_rto_seconds.toFixed(3)}s` : "—"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <div className="flex items-center justify-end gap-2">
                       <button
                         type="button"
                         disabled={busyDataset === ds.dataset_name}
                         onClick={() => handleQuickBackup(ds.dataset_name)}
-                        className="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-md disabled:opacity-50"
+                        className="btn btn-secondary btn-sm"
                       >
                         Backup Now
                       </button>
@@ -349,9 +358,9 @@ export default function OverviewPage({ onNavigate }) {
                         type="button"
                         disabled={busyDataset === ds.dataset_name}
                         onClick={() => handleQuickVerify(ds.dataset_name)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-md disabled:opacity-50"
+                        className="btn btn-primary btn-sm"
                       >
-                        <Play className="w-3 h-3" />
+                        <Play className="h-3.5 w-3.5" />
                         {busyDataset === ds.dataset_name ? "Running..." : "Verify Recovery"}
                       </button>
                     </div>
@@ -364,60 +373,58 @@ export default function OverviewPage({ onNavigate }) {
       </div>
 
       {/* Real Measured RTO History + Audit Log */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="card space-y-5 p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                Measured Recovery Speed (Real RTO)
-              </h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="card-title">Measured Recovery Speed (Real RTO)</h3>
+              <p className="card-desc">
                 Actual elapsed restore + validation times from recent recovery drills.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("reports")}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="btn btn-ghost btn-sm shrink-0"
             >
               All reports →
             </button>
           </div>
           {recentReports.length === 0 ? (
-            <div className="p-6 text-center rounded-lg bg-slate-50 border border-slate-200 space-y-2">
-              <p className="text-sm text-slate-600">No recovery drills have been executed yet.</p>
+            <div className="tile space-y-3 border border-dashed border-line-strong p-8 text-center">
+              <p className="text-[13px] text-muted">
+                No recovery drills have been executed yet.
+              </p>
               <button
                 type="button"
                 onClick={() => onNavigate("recovery")}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                className="btn btn-primary btn-sm"
               >
                 Run First Recovery Drill
               </button>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-3.5">
               {recentReports.map((rep) => {
                 const widthPct = Math.max(8, Math.round((rep.total_rto_seconds / maxRto) * 100));
                 return (
-                  <div key={rep.report_id} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono text-slate-700">
+                  <div key={rep.report_id} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                      <span className="truncate font-mono text-fg/75">
                         {rep.dataset} • {rep.backup_id}
                       </span>
-                      <span className="flex items-center gap-2">
+                      <span className="flex shrink-0 items-center gap-2">
                         <StatusBadge value={rep.overall_recovery_status} />
-                        <span className="font-mono font-semibold text-slate-900">
+                        <span className="font-mono font-medium text-fg">
                           {rep.total_rto_seconds.toFixed(4)}s
                         </span>
                       </span>
                     </div>
-                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div className="progress-track">
                       <div
                         style={{ width: `${widthPct}%` }}
                         className={`h-full rounded-full ${
-                          rep.overall_recovery_status === "PASS"
-                            ? "bg-emerald-500"
-                            : "bg-rose-500"
+                          rep.overall_recovery_status === "PASS" ? "bg-ok" : "bg-accent-3"
                         }`}
                       />
                     </div>
@@ -428,33 +435,35 @@ export default function OverviewPage({ onNavigate }) {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="card overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Recent Audit Activity</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="card-title">Recent Audit Activity</h3>
+              <p className="card-desc">
                 Real-time operational trail of backups, checksums, restores, and cleanup.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate("config")}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              className="btn btn-ghost btn-sm shrink-0"
             >
               Full logs →
             </button>
           </div>
-          <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+          <div className="max-h-80 divide-y divide-line overflow-y-auto">
             {(data?.recent_events || []).map((evt) => (
-              <div key={evt.event_id} className="px-5 py-3 flex items-start justify-between gap-3">
-                <div>
+              <div key={evt.event_id} className="flex items-start justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <StatusBadge value={evt.severity} />
-                    <span className="text-xs font-mono text-slate-700">{evt.event_type}</span>
+                    <span className="truncate font-mono text-[11px] text-muted">
+                      {evt.event_type}
+                    </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-700">{evt.message}</p>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg/80">{evt.message}</p>
                 </div>
-                <span className="text-[11px] text-slate-400 whitespace-nowrap">
+                <span className="whitespace-nowrap text-[11px] text-faint">
                   {formatTimestamp(evt.timestamp)}
                 </span>
               </div>

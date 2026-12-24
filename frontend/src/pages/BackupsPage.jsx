@@ -100,11 +100,12 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Backup Management</h2>
-          <p className="text-sm text-slate-600">
+          <p className="eyebrow">Backups</p>
+          <h2 className="page-title mt-2">Backup Management</h2>
+          <p className="page-sub">
             Every backup creates an immutable numbered snapshot (v1, v2...) sealed with a SHA-256
             fingerprint. Older backups are never overwritten.
           </p>
@@ -114,7 +115,7 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
           <select
             value={createTarget}
             onChange={(e) => setCreateTarget(e.target.value)}
-            className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+            className="input input-sm w-auto"
           >
             {datasets.map((d) => (
               <option key={d.dataset_name} value={d.dataset_name}>
@@ -126,9 +127,9 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
             type="button"
             onClick={handleCreateBackup}
             disabled={!createTarget || busyId === "create"}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 shadow-sm"
+            className="btn btn-primary"
           >
-            <Archive className="w-4 h-4" />
+            <Archive className="h-4 w-4" />
             {busyId === "create" ? "Creating Backup..." : "Create Backup"}
           </button>
         </div>
@@ -136,24 +137,24 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
 
       {banner && (
         <div
-          className={`p-3.5 rounded-xl border text-sm ${
+          className={`rounded-[14px] border px-4 py-3 text-[13px] leading-relaxed ${
             banner.type === "error"
-              ? "bg-rose-50 border-rose-200 text-rose-700"
-              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+              ? "border-accent-3/30 bg-accent-3/10 text-accent-3"
+              : "border-ok/30 bg-ok/10 text-ok"
           }`}
         >
           {banner.text}
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <label className="text-xs font-semibold text-slate-600 uppercase">
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="text-[11px] font-medium uppercase tracking-[0.1em] text-faint">
           Filter by Dataset:
         </label>
         <select
           value={selectedDataset}
           onChange={(e) => setSelectedDataset(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white"
+          className="input input-sm w-auto"
         >
           <option value="">All Datasets</option>
           {datasets.map((d) => (
@@ -164,150 +165,159 @@ export default function BackupsPage({ onStartRestore, appMode = "LOCAL" }) {
         </select>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-            <tr>
-              <th className="px-4 py-3">Backup ID</th>
-              <th className="px-4 py-3">Dataset</th>
-              <th className="px-4 py-3">
-                <span className="inline-flex items-center">
-                  Version
-                  <InfoTooltip text="Backup version: Each backup creates a new numbered snapshot without overwriting older copies." />
-                </span>
-              </th>
-              <th className="px-4 py-3">Created Date</th>
-              <th className="px-4 py-3">File Size</th>
-              <th className="px-4 py-3">
-                <span className="inline-flex items-center">
-                  Checksum
-                  <InfoTooltip text="Checksum: A SHA-256 fingerprint used to detect accidental file modification or corruption." />
-                </span>
-              </th>
-              <th className="px-4 py-3">Backup Status</th>
-              <th className="px-4 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {loading ? (
+      <div className="card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  Loading backup history...
-                </td>
+                <th>Backup ID</th>
+                <th>Dataset</th>
+                <th>
+                  <span className="inline-flex items-center">
+                    Version
+                    <InfoTooltip text="Backup version: Each backup creates a new numbered snapshot without overwriting older copies." />
+                  </span>
+                </th>
+                <th>Created Date</th>
+                <th>File Size</th>
+                <th>
+                  <span className="inline-flex items-center">
+                    Checksum
+                    <InfoTooltip text="Checksum: A SHA-256 fingerprint used to detect accidental file modification or corruption." />
+                  </span>
+                </th>
+                <th>Backup Status</th>
+                <th className="text-right">Actions</th>
               </tr>
-            ) : backups.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-500">
-                  No backups found. Click &ldquo;Create Backup&rdquo; above to generate a snapshot.
-                </td>
-              </tr>
-            ) : (
-              backups.map((b) => (
-                <tr key={b.backup_id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
-                    {b.backup_id}
-                  </td>
-                  <td className="px-4 py-3 font-medium">{b.dataset}</td>
-                  <td className="px-4 py-3 font-mono">v{b.version}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
-                    {formatTimestamp(b.created_at)}
-                  </td>
-                  <td className="px-4 py-3">{formatBytes(b.file_size_bytes)}</td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={b.checksum_status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge value={b.status} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleViewDetails(b.backup_id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-slate-100 text-slate-700 rounded-md hover:bg-slate-200"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        Details
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === b.backup_id}
-                        onClick={() => handleVerify(b.backup_id)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-amber-50 text-amber-800 rounded-md hover:bg-amber-100 disabled:opacity-50"
-                      >
-                        <ShieldAlert className="w-3.5 h-3.5" />
-                        Verify
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onStartRestore(b)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 rounded-md hover:bg-indigo-100"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        Restore
-                      </button>
-                      {appMode === "LOCAL" && b.status !== "FAILED" && (
-                        <button
-                          type="button"
-                          onClick={() => setTamperTarget(b.backup_id)}
-                          title="Local Sandbox: Simulate 1-byte file corruption to test SHA-256 detection"
-                          className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-md"
-                        >
-                          <Bug className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-muted">
+                    Loading backup history...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : backups.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-10 text-center text-muted">
+                    No backups found. Click &ldquo;Create Backup&rdquo; above to generate a
+                    snapshot.
+                  </td>
+                </tr>
+              ) : (
+                backups.map((b) => (
+                  <tr key={b.backup_id}>
+                    <td className="font-mono text-[12px] font-medium text-fg">{b.backup_id}</td>
+                    <td className="font-medium text-fg/90">{b.dataset}</td>
+                    <td className="font-mono text-[12px]">v{b.version}</td>
+                    <td className="text-[11.5px] text-muted">
+                      {formatTimestamp(b.created_at)}
+                    </td>
+                    <td className="text-fg/85">{formatBytes(b.file_size_bytes)}</td>
+                    <td>
+                      <StatusBadge value={b.checksum_status} />
+                    </td>
+                    <td>
+                      <StatusBadge value={b.status} />
+                    </td>
+                    <td>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleViewDetails(b.backup_id)}
+                          className="btn btn-secondary btn-sm"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Details
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyId === b.backup_id}
+                          onClick={() => handleVerify(b.backup_id)}
+                          className="btn btn-warn btn-sm"
+                        >
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                          Verify
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onStartRestore(b)}
+                          className="btn btn-accent btn-sm"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Restore
+                        </button>
+                        {appMode === "LOCAL" && b.status !== "FAILED" && (
+                          <button
+                            type="button"
+                            onClick={() => setTamperTarget(b.backup_id)}
+                            title="Local Sandbox: Simulate 1-byte file corruption to test SHA-256 detection"
+                            className="btn btn-danger btn-sm"
+                            aria-label="Simulate backup file corruption"
+                          >
+                            <Bug className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-4xl w-full p-6 space-y-4 max-h-[88vh] flex flex-col">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-slate-900">
-                Snapshot Details: <span className="font-mono">{detail.metadata.backup_id}</span>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="card flex max-h-[88vh] w-full max-w-4xl flex-col space-y-4 p-6">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-fg">
+                Snapshot Details:{" "}
+                <span className="font-mono text-accent-2">{detail.metadata.backup_id}</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setDetail(null)}
-                className="px-3 py-1.5 text-xs font-medium bg-slate-100 rounded-lg text-slate-700 hover:bg-slate-200"
+                className="btn btn-secondary btn-sm"
               >
                 Close
               </button>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div className="tile grid grid-cols-1 gap-3 p-4 text-[12px] sm:grid-cols-2 md:grid-cols-4">
               <div>
-                <span className="text-slate-500">Dataset:</span>{" "}
-                <span className="font-semibold">{detail.metadata.dataset}</span>
-              </div>
-              <div>
-                <span className="text-slate-500">Version:</span> v{detail.metadata.version}
+                <span className="text-faint">Dataset:</span>{" "}
+                <span className="font-medium text-fg">{detail.metadata.dataset}</span>
               </div>
               <div>
-                <span className="text-slate-500">Records:</span> {detail.metadata.record_count}
+                <span className="text-faint">Version:</span>{" "}
+                <span className="text-fg/90">v{detail.metadata.version}</span>
               </div>
               <div>
-                <span className="text-slate-500">Retention Expires:</span>{" "}
-                {formatTimestamp(detail.metadata.retention_expires_at)}
+                <span className="text-faint">Records:</span>{" "}
+                <span className="text-fg/90">{detail.metadata.record_count}</span>
               </div>
-              <div className="col-span-2 md:col-span-4">
-                <span className="text-slate-500">SHA-256 Checksum:</span>{" "}
-                <span className="font-mono break-all">{detail.metadata.checksum || "—"}</span>
+              <div>
+                <span className="text-faint">Retention Expires:</span>{" "}
+                <span className="text-fg/90">
+                  {formatTimestamp(detail.metadata.retention_expires_at)}
+                </span>
               </div>
-              <div className="col-span-2 md:col-span-4">
-                <span className="text-slate-500">Storage Location:</span>{" "}
-                <span className="font-mono break-all">
+              <div className="sm:col-span-2 md:col-span-4">
+                <span className="text-faint">SHA-256 Checksum:</span>{" "}
+                <span className="break-all font-mono text-[11.5px] text-fg/85">
+                  {detail.metadata.checksum || "—"}
+                </span>
+              </div>
+              <div className="sm:col-span-2 md:col-span-4">
+                <span className="text-faint">Storage Location:</span>{" "}
+                <span className="break-all font-mono text-[11.5px] text-fg/85">
                   {detail.metadata.storage_location || "—"}
                 </span>
               </div>
             </div>
             {detail.file_error && (
-              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              <div className="rounded-[12px] border border-accent-3/30 bg-accent-3/10 px-4 py-3 text-[12px] text-accent-3">
                 {detail.file_error}
               </div>
             )}
